@@ -6,6 +6,13 @@ from sklearn.metrics import mean_squared_error
 
 
 def load_data():
+    """
+    Loads the Boston Housing dataset manually.
+
+    The dataset is loaded from the CMU source because the original
+    load_boston function was removed from scikit-learn.
+    """
+
     data_url = "http://lib.stat.cmu.edu/datasets/boston"
 
     raw_df = pd.read_csv(
@@ -15,53 +22,57 @@ def load_data():
         header=None
     )
 
-    data = np.hstack(
-        [raw_df.values[::2, :], raw_df.values[1::2, :2]]
-    )
+    data = np.hstack([
+        raw_df.values[::2, :],
+        raw_df.values[1::2, :2]
+    ])
 
     target = raw_df.values[1::2, 2]
 
     feature_names = [
-        'CRIM', 'ZN', 'INDUS', 'CHAS',
-        'NOX', 'RM', 'AGE', 'DIS',
-        'RAD', 'TAX', 'PTRATIO',
-        'B', 'LSTAT'
+        "CRIM", "ZN", "INDUS", "CHAS", "NOX", "RM", "AGE",
+        "DIS", "RAD", "TAX", "PTRATIO", "B", "LSTAT"
     ]
 
     df = pd.DataFrame(data, columns=feature_names)
-
-    df['MEDV'] = target
+    df["MEDV"] = target
 
     return df
 
 
-def split_data(df):
+def split_data(df, target_column="MEDV", test_size=0.2, random_state=42):
+    """
+    Splits the data into training and testing sets.
+    """
 
-    X = df.drop('MEDV', axis=1)
-    y = df['MEDV']
+    X = df.drop(columns=[target_column])
+    y = df[target_column]
 
-    return train_test_split(
+    X_train, X_test, y_train, y_test = train_test_split(
         X,
         y,
-        test_size=0.2,
-        random_state=42
+        test_size=test_size,
+        random_state=random_state
     )
+
+    return X_train, X_test, y_train, y_test
 
 
 def train_model(model, X_train, y_train):
+    """
+    Trains any regression model.
+    """
 
     model.fit(X_train, y_train)
-
     return model
 
 
 def evaluate_model(model, X_test, y_test):
+    """
+    Evaluates the trained model using Mean Squared Error.
+    """
 
     predictions = model.predict(X_test)
-
-    mse = mean_squared_error(
-        y_test,
-        predictions
-    )
+    mse = mean_squared_error(y_test, predictions)
 
     return mse
